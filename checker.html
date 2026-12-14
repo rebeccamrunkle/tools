@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-readiness checker | Rebecca Gatesman</title>
+<meta name="description" content="Paste a help article and see how well people and AI assistants can use it, with each problem marked and a fix.">
+<meta property="og:title" content="AI-readiness checker">
+<meta property="og:description" content="Paste a help article and see how well people and AI assistants can use it, with each problem marked and a fix.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rebeccagatesman.com/checker.html">
+<meta name="color-scheme" content="light dark">
+<style>
+html,body{margin:0;background:#fff}
+@media (prefers-color-scheme:dark){html,body{background:#101418}}
+.rg-nav{font:600 14px/1.4 Manrope,"Segoe UI",system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;max-width:1240px;margin:0 auto;padding:16px max(5vw,16px) 0}
+.rg-nav a{color:#101418;text-decoration:none}
+.rg-nav a:hover{text-decoration:underline}
+.rg-nav .rg-me{font-weight:800}
+@media (prefers-color-scheme:dark){.rg-nav a{color:#eef1f4}}
+</style>
+</head>
+<body>
+<nav class="rg-nav" aria-label="Site"><a class="rg-me" href="https://rebeccagatesman.com">Rebecca Gatesman</a><span><a href="./">All tools</a></span></nav>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work: an editor's review of one article, shown to hiring managers and clients
+   IDEA an editor's marked-up proof: a score on the cover, a checklist of findings, the text with problems marked in the margin colours
+   PICTURE the score slab with a ruled checklist of bars, and the article itself with every finding highlighted
+   COLOUR white ground, ink #101418, yellow slab behind the score only; red and amber marks for fail and warn, green for pass
+   TYPE Manrope 800 for titles and the score, Manrope for text
+   LAYOUT laptop: article input left, score + checklist right, marked-up article full width below. phone: title, input, score, checklist, marked text */
+.rg-tool{--bg:#fff;--surface:#f6f7f9;--ink:#101418;--muted:#4f5965;--line:#dde1e6;--slab:#ffd84a;--slabink:#101418;--focus:#1b4fd8;--pass:#3f7d5c;--warn:#c07a12;--fail:#b8463d;--hwarn:#fde7b8;--hfail:#f8d0cb;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rg-tool.rg-auto{--bg:#101418;--surface:#171c22;--ink:#eef1f4;--muted:#a3acb7;--line:#2b323b;--focus:#8fb0ff;--pass:#6cbf8f;--warn:#e5a542;--fail:#e57b70;--hwarn:#4a3a17;--hfail:#4d2420;color-scheme:dark}}
+:root[data-theme=dark] .rg-tool.rg-auto{--bg:#101418;--surface:#171c22;--ink:#eef1f4;--muted:#a3acb7;--line:#2b323b;--focus:#8fb0ff;--pass:#6cbf8f;--warn:#e5a542;--fail:#e57b70;--hwarn:#4a3a17;--hfail:#4d2420;color-scheme:dark}
+.rg-tool *{box-sizing:border-box;min-width:0}
+.rg-tool [hidden]{display:none!important}
+.rg-tool .rg-wrap{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.rg-tool h1{font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.rg-tool h2{font-weight:800;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0}
+.rg-tool p{margin:0}
+.rg-tool .rg-lede{color:var(--muted);max-width:66ch;margin-bottom:24px}
+.rg-tool .rg-grid{display:grid;gap:24px;align-items:start}
+.rg-tool .rg-in{grid-area:in}.rg-tool .rg-report{grid-area:rep}.rg-tool .rg-marked{grid-area:mk}
+.rg-tool .rg-grid{grid-template-areas:"in" "rep" "mk"}
+@media (min-width:900px){.rg-tool .rg-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"in rep" "mk rep";grid-template-rows:auto 1fr}.rg-tool .rg-report{position:sticky;top:16px}}
+.rg-tool .rg-panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px}
+.rg-tool label{display:block;font-weight:700;font-size:14px}
+.rg-tool .rg-hint{font-weight:500;color:var(--muted);font-size:13px}
+.rg-tool textarea{width:100%;min-height:340px;font:15px/1.55 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical}
+.rg-tool .rg-btns{display:flex;flex-wrap:wrap;gap:8px}
+.rg-tool .rg-btn{font:700 14px Manrope,system-ui,sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 13px;min-height:42px;cursor:pointer}
+.rg-tool .rg-btn.rg-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.rg-tool button:focus-visible,.rg-tool textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rg-tool .rg-stats{font-size:13px;color:var(--muted)}
+.rg-tool .rg-report{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rg-tool .rg-scorehead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:18px 20px;border-bottom:2px solid var(--ink)}
+.rg-tool .rg-score{background:var(--slab);color:var(--slabink);border-radius:8px;padding:10px 16px;text-align:center;min-width:120px}
+.rg-tool .rg-score b{display:block;font-weight:800;font-size:clamp(48px,6vw,64px);line-height:1;letter-spacing:-.03em}
+.rg-tool .rg-score span{font-size:13px;font-weight:700}
+.rg-tool .rg-verdict h2{margin-bottom:4px}
+.rg-tool .rg-verdict p{color:var(--muted);font-size:15px}
+.rg-tool .rg-checks{list-style:none;margin:0;padding:0}
+.rg-tool .rg-checks li{border-bottom:1px solid var(--line)}
+.rg-tool .rg-checks li:last-child{border-bottom:0}
+.rg-tool .rg-checks button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:20px minmax(0,1fr) 92px;gap:12px;align-items:start;width:100%;padding:12px 20px;cursor:pointer}
+.rg-tool .rg-checks button:hover{background:var(--surface)}
+.rg-tool .rg-checks button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.rg-tool .rg-checks li.rg-on button{background:var(--surface)}
+.rg-tool .rg-dot{width:14px;height:14px;border-radius:50%;margin-top:4px;background:var(--c)}
+.rg-tool .rg-cname{font-weight:700;font-size:15px}
+.rg-tool .rg-cdet{font-size:14px;color:var(--muted);margin-top:2px}
+.rg-tool .rg-cfix{font-size:14px;margin-top:4px;font-weight:600}
+.rg-tool .rg-cfix::before{content:"Fix: ";color:var(--muted);font-weight:500}
+.rg-tool .rg-bar{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.rg-tool .rg-bar i{display:block;height:100%;background:var(--c)}
+.rg-tool .rg-pts{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.rg-tool .rg-marked{margin-top:4px}
+.rg-tool .rg-markhead{display:grid;gap:4px;margin-bottom:10px}
+.rg-tool .rg-markhead p{font-size:14px;color:var(--muted)}
+.rg-tool .rg-doc{border:1px solid var(--line);border-radius:10px;padding:20px 22px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.7;max-height:900px;overflow:auto}
+.rg-tool mark{color:inherit;border-radius:3px;padding:1px 0;background:var(--hwarn);box-shadow:inset 0 -2px 0 var(--warn)}
+.rg-tool mark.rg-f{background:var(--hfail);box-shadow:inset 0 -2px 0 var(--fail)}
+.rg-tool .rg-doc.rg-filter mark:not(.rg-sel){background:none;box-shadow:none}
+.rg-tool .rg-foot{margin-top:24px;font-size:13px;color:var(--muted)}
+@media (max-width:600px){.rg-tool textarea{min-height:260px}.rg-tool .rg-scorehead{padding:14px 16px;gap:14px}.rg-tool .rg-score{min-width:96px}.rg-tool .rg-checks button{grid-template-columns:16px minmax(0,1fr);padding:12px 16px}.rg-tool .rg-pts{grid-column:2;text-align:left}.rg-tool .rg-doc{padding:14px 16px}}
+</style>
+
+<div class="rg-tool rg-auto" id="rg-check">
+<div class="rg-wrap">
+  <h1>AI-readiness checker</h1>
+  <p class="rg-lede">Paste a help article, knowledge base page or policy. It gets scored on how easily people can follow it and how reliably an AI assistant can pull a correct answer from it, with each problem marked in the text and a fix for it.</p>
+  <div class="rg-grid">
+    <section class="rg-panel rg-in">
+      <label for="rgc-text">Article text <span class="rg-hint">Plain text or Markdown. Put the title on the first line.</span></label>
+      <textarea id="rgc-text" spellcheck="true"></textarea>
+      <div class="rg-btns">
+        <button type="button" class="rg-btn rg-ghost" id="rgc-bad">Example: before</button>
+        <button type="button" class="rg-btn rg-ghost" id="rgc-good">Example: after</button>
+        <button type="button" class="rg-btn rg-ghost" id="rgc-clear">Clear</button>
+      </div>
+      <p class="rg-stats" id="rgc-stats"></p>
+    </section>
+    <section class="rg-report" aria-live="polite">
+      <div class="rg-scorehead"><div class="rg-score"><b id="rgc-score">0</b><span>out of 100</span></div><div class="rg-verdict" id="rgc-verdict"></div></div>
+      <ul class="rg-checks" id="rgc-checks"></ul>
+    </section>
+  <section class="rg-marked">
+    <div class="rg-markhead"><h2>Your article, marked up</h2><p id="rgc-markhint">Red marks are problems; amber marks are worth a look. Select a finding above to show only its marks.</p></div>
+    <div class="rg-doc" id="rgc-doc" tabindex="0" aria-label="Article with findings highlighted"></div>
+  </section>
+  </div>
+  <p class="rg-foot">Checks run entirely in your browser using rules from knowledge base and content design practice. Nothing you paste is stored or sent anywhere. Example article is fictional. Built by Rebecca Gatesman.</p>
+</div>
+</div>
+
+<script>
+{
+const root = document.getElementById("rg-check");
+const $ = (id) => root.querySelector("#" + id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const BEFORE = `Overview
+
+Welcome to the Student Technology Center! As you may know, we recently moved to a new system for managing accounts, and there have been some questions about passwords. This article will explain everything you need to know about resetting your password and some other things as well.
+
+Information
+
+If you have forgotten your password you will need to first go to the SSO portal and then click on the link that says "Forgot password" and after that you will receive a code by SMS or email, which you then enter on the next screen, and then you can choose a new password that meets the requirements mentioned above. If this doesn't work, see the attached PDF or contact the ITS help desk.
+
+It is important to note that MFA must be set up first. This is currently required for all users. Please refer to the form below.
+
+Other
+
+Passwords expire every 180 days. See above for how to change it. The new policy will be coming soon.`;
+
+const AFTER = `Reset your forgotten password
+
+If you forget your university password, reset it yourself at accounts.example.edu using a code sent to your phone or personal email. It takes about five minutes.
+
+Who this is for: students, faculty and staff with a university account.
+
+Before you start
+You need multi-factor authentication (MFA) set up on your account. If it isn't set up, contact the IT Service Desk first.
+
+Steps
+1. Go to accounts.example.edu and select Forgot password.
+2. Enter your university username.
+3. Choose where to get a code: your phone by text message, or your personal email.
+4. Enter the code on the next screen.
+5. Create a new password with at least 14 characters.
+
+If the code doesn't arrive
+Check that the phone number and personal email on your account are current. If the code still hasn't arrived after 10 minutes, call the IT Service Desk at 555-0142.
+
+When passwords expire
+University passwords expire every 180 days. You'll get an email reminder 14 days before yours expires.
+
+Owner: IT Service Desk. Last reviewed: December 1, 2026.`;
+
+const GENERIC = /^(overview|introduction|intro|information|info|details|more information|additional information|other|misc|miscellaneous|notes?|general|background|summary|welcome|faq|faqs|important|update|updates|resources|help|content|description)$/i;
+const ALLOW = new Set("IT ID PDF URL FAQ PIN USB OK AM PM US USA UK TV PC HR CEO FYI ASAP ET PT CT EST EDT PST PDT AI".split(" "));
+const VERBS = /^(how|what|why|when|where|who|which|can|do|does|is|are|should|get|set|reset|request|use|find|add|change|create|connect|install|update|apply|submit|report|request|book|order|print|pay|cancel|register|enroll|access|log|sign|join|manage|remove|renew|replace|recover|transfer|troubleshoot|fix|prepare|plan|choose|check|send|share|upload|download|view|edit|approve|configure|enable|disable|turn|schedule|contact|understand|learn|start|return|claim|file|track|verify|update)\b/i;
+
+function parse(text){
+  const lines = []; let pos = 0;
+  text.split("\n").forEach(raw => { lines.push({raw, start:pos, text:raw.trim()}); pos += raw.length + 1; });
+  const isList = (t) => /^([-*•]|\d+[.)])\s+/.test(t);
+  const first = lines.findIndex(l => l.text);
+  const title = first >= 0 ? lines[first] : null;
+  const headings = [], blocks = []; let cur = null;
+  lines.forEach((l, i) => {
+    if (i <= first) return;
+    const t = l.text, prevBlank = i === 0 || !lines[i-1].text, next = lines[i+1];
+    const md = /^#{1,6}\s+/.test(t);
+    const nw = t.split(/\s+/).length;
+    const shortHead = !md && t && prevBlank && next && (next.text || nw <= 4) && !isList(t) && nw <= 8 && !/[.!?:,;]$/.test(t) && !/^(owner|last|who this)/i.test(t);
+    if (md || shortHead) { headings.push({...l, text:t.replace(/^#+\s*/, ""), i}); cur = null; return; }
+    if (!t) { cur = null; return; }
+    if (isList(t)) { cur = null; blocks.push({start:l.start, text:t, list:true, afterHead: headings.length && headings[headings.length-1].i === i-1}); return; }
+    if (!cur) { cur = {start:l.start, text:l.raw, list:false, afterHead: headings.length > 0 && headings[headings.length-1].i === i-1}; blocks.push(cur); }
+    else cur.text += "\n" + l.raw;
+  });
+  return {title, headings, paras: blocks.filter(b => !b.list), lists: blocks.filter(b => b.list)};
+}
+const words = (s) => (s.match(/[A-Za-z0-9'’-]+/g) || []).length;
+function sentences(text){ const out = []; const re = /[^.!?\n]+[.!?]*/g; let m; while ((m = re.exec(text))) { if (words(m[0]) > 0) out.push({s:m[0], start:m.index}); } return out; }
+function findAll(text, re, id, sev){ const hits = []; let m; const r = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"); while ((m = r.exec(text))) { hits.push({start:m.index, end:m.index + m[0].length, id, sev}); if (!m[0].length) r.lastIndex++; } return hits; }
+const grade = (n, warnAt, failAt) => n >= failAt ? "fail" : n >= warnAt ? "warn" : "pass";
+
+const CHECKS = [
+ {id:"title", name:"Title says what the article answers", w:10, run(d, T){
+   if (!d.title) return {st:"fail", det:"No title found.", fix:"Start with a title phrased as the task or question, like \"Reset your forgotten password.\""};
+   const t = d.title.text.replace(/^#+\s*/, ""), n = words(t), h = [{start:d.title.start, end:d.title.start + d.title.raw.length, id:"title"}];
+   if (GENERIC.test(t)) return {st:"fail", det:`"${t}" doesn't say what the article is about. AI search matches questions against titles first.`, fix:"Name the task or question, in the words people use.", hits:h};
+   if (n > 14) return {st:"warn", det:`The title is ${n} words long.`, fix:"Cut it to the task itself, under 12 words.", hits:h};
+   if (n < 2 || !(VERBS.test(t) || /\?$/.test(t))) return {st:"warn", det:`"${t}" names a topic, not a task or question.`, fix:"Start with the action (\"Request…\", \"Set up…\") or phrase it as a question.", hits:h};
+   return {st:"pass", det:`"${t}" names the task.`};
+ }},
+ {id:"answer", name:"The answer comes first", w:12, run(d){
+   const p = d.paras[0]; if (!p) return {st:"fail", det:"No opening paragraph after the title.", fix:"Open with two or three sentences that answer the title on their own."};
+   const n = words(p.text), pre = /^\s*(welcome|this (article|page|document|guide)|in this (article|page|guide)|the purpose|as you (may )?know|we are (happy|pleased|excited)|thank you|hello|hi\b|please read)/i.exec(p.text);
+   const h = [{start:p.start, end:p.start + (pre ? pre.index + pre[0].length : Math.min(p.text.length, 80)), id:"answer"}];
+   if (pre) return {st: n > 60 ? "fail" : "warn", det:`The article opens with "${pre[0].trim()}…" instead of the answer.`, fix:"Delete the preamble. Make the first sentence the answer someone came for.", hits:h};
+   if (n > 90) return {st:"fail", det:`The opening paragraph is ${n} words. AI tools often quote just the first lines.`, fix:"Put the answer in the first two or three sentences, then the detail.", hits:h};
+   if (n > 60) return {st:"warn", det:`The opening paragraph is ${n} words.`, fix:"Tighten the opening to about 50 words.", hits:h};
+   return {st:"pass", det:`Opens with a ${n}-word summary.`};
+ }},
+ {id:"headings", name:"Sections have descriptive headings", w:8, run(d, T){
+   const total = words(T); const gen = d.headings.filter(h => GENERIC.test(h.text));
+   if (!d.headings.length && total > 250) return {st:"fail", det:`${total} words with no headings. Long unbroken text gets split blindly when an AI indexes it.`, fix:"Break it into sections with headings that say what each one covers."};
+   if (gen.length) return {st: gen.length >= 2 ? "fail" : "warn", det:`${gen.length} heading${gen.length > 1 ? "s say nothing on their own" : " says nothing on its own"}: ${gen.map(h => `"${h.text}"`).join(", ")}.`, fix:"Each heading should make sense out of context, like \"If the code doesn't arrive.\"", hits:gen.map(h => ({start:h.start, end:h.start + h.raw.length, id:"headings"}))};
+   return {st:"pass", det: d.headings.length ? `${d.headings.length} headings, all specific.` : "Short enough not to need headings."};
+ }},
+ {id:"vague", name:"No \"see above\" references", w:10, run(d, T){
+   const hits = findAll(T, /\b(see|refer to|as (mentioned|noted|described|shown|stated)|mentioned|listed|described|shown)\s+(above|below|earlier|previously)\b|\b(the|this) (form|link|page|section|table|document|policy) (above|below)\b|\bclick here\b|\b(the )?(above|below) (form|link|section|steps|information)\b|\bthe form below\b|\bsee above\b|\bas mentioned\b/gi, "vague");
+   if (!hits.length) return {st:"pass", det:"Every reference names what it points to."};
+   return {st:grade(hits.length, 1, 3), det:`${hits.length} reference${hits.length > 1 ? "s point" : " points"} somewhere else in the page. An AI answer quoting one section loses what "above" meant.`, fix:"Name the thing: \"the password requirements: at least 14 characters\" or \"the Guest Access Request form.\"", hits};
+ }},
+ {id:"standalone", name:"Sections stand on their own", w:6, run(d){
+   const hits = d.paras.filter(p => /^\s*(this|that|it|these|those|they|he|she|the above)\b/i.test(p.text)).map(p => { const m = /^\s*\S+/.exec(p.text); return {start:p.start, end:p.start + m[0].length, id:"standalone"}; });
+   if (!hits.length) return {st:"pass", det:"Paragraphs open with their own subject."};
+   return {st:grade(hits.length, 1, 3), det:`${hits.length} paragraph${hits.length > 1 ? "s start" : " starts"} with "it", "this" or similar, which means nothing if the paragraph is read alone.`, fix:"Repeat the noun: \"Multi-factor authentication must be set up first.\"", hits};
+ }},
+ {id:"steps", name:"Steps are numbered", w:10, run(d){
+   const seq = /\b(first|then|next|after that|afterwards|finally|once you('ve| have)|step \d)\b/gi; const hits = [];
+   d.paras.forEach(p => { const h = findAll(p.text, seq, "steps"); if (h.length >= 2) h.forEach(x => hits.push({...x, start:x.start + p.start, end:x.end + p.start})); });
+   if (!hits.length) return {st:"pass", det: d.lists.some(l => /^\d/.test(l.text)) ? "Steps are in a numbered list." : "No steps buried in paragraphs."};
+   return {st:"fail", det:`A sequence of steps is written as a paragraph (${hits.length} words like "then" and "next").`, fix:"Turn it into a numbered list with one action per step.", hits};
+ }},
+ {id:"acronyms", name:"Abbreviations are spelled out", w:8, run(d, T){
+   const defined = new Set(); let m; const dre = /\(([A-Z][A-Z0-9]{1,6})s?\)/g; while ((m = dre.exec(T))) defined.add(m[1]);
+   const seen = new Map(); const are = /\b[A-Z][A-Z0-9]{1,6}\b/g;
+   while ((m = are.exec(T))) { const a = m[0]; if (ALLOW.has(a) || defined.has(a) || /^\d/.test(a) || seen.has(a)) continue; if (/^[A-Z]+$/.test(T.slice(Math.max(0, m.index - 30), m.index + 30).replace(/[^A-Za-z]/g, ""))) continue; seen.set(a, m.index); }
+   const list = [...seen.keys()];
+   if (!list.length) return {st:"pass", det:"Every abbreviation is defined or common."};
+   return {st:grade(list.length, 1, 3), det:`Not spelled out: ${list.join(", ")}. People new to the topic, and AI tools matching their questions, won't connect these to the full terms.`, fix:"Spell each out on first use: \"single sign-on (SSO).\"", hits:[...seen].map(([a, i]) => ({start:i, end:i + a.length, id:"acronyms"}))};
+ }},
+ {id:"time", name:"Dates are specific", w:6, run(d, T){
+   const hits = findAll(T, /\b(recently|currently|soon|coming soon|upcoming|at the moment|as of now|this (year|semester|term|month|week|fall|spring|summer)|last (year|semester|term|month|week)|next (year|semester|term|month|week)|the new (policy|system|process|portal))\b/gi, "time");
+   if (!hits.length) return {st:"pass", det:"No time words that will go stale."};
+   return {st:grade(hits.length, 1, 3), det:`${hits.length} phrase${hits.length > 1 ? "s like" : ""} "${T.slice(hits[0].start, hits[0].end)}" will be wrong the day the situation changes, and an AI can't tell when it was written.`, fix:"Use real dates (\"Since August 2026\") or cut the phrase.", hits};
+ }},
+ {id:"attach", name:"Key details aren't locked in attachments", w:6, run(d, T){
+   const hits = findAll(T, /\b(see the attached|attached|attachment|the (pdf|document|spreadsheet|slides?) (below|above|attached)|download the|\.(pdf|docx?|xlsx?|pptx?)\b|screenshot below)\b/gi, "attach");
+   if (!hits.length) return {st:"pass", det:"The answer lives in the article text."};
+   return {st:"warn", det:"Part of the answer is in an attachment. Many AI tools never open attachments, and people on phones often don't either.", fix:"Move the essential steps or facts into the article. Keep the file as a supplement.", hits};
+ }},
+ {id:"meta", name:"Owner, review date and audience are listed", w:10, run(d, T){
+   const has = {owner:/\b(owner|owned by|maintained by|content contact|questions\?|contact:)/i.test(T), date:/\b(last (reviewed|updated)|reviewed (on|in)|updated (on|in)|review date)\b/i.test(T), aud:/\b(who this is for|audience|applies to|for (all )?(students|faculty|staff|employees|managers|customers|members|patients|users))\b/i.test(T)};
+   const missing = [["owner","an owner"],["date","a review date"],["aud","the audience"]].filter(([k]) => !has[k]).map(x => x[1]);
+   if (!missing.length) return {st:"pass", det:"Owner, review date and audience are all stated."};
+   return {st: missing.length === 3 ? "fail" : "warn", det:`Missing ${missing.join(", ").replace(/, ([^,]*)$/, " and $1")}. Without them nobody knows who keeps it current, and an AI can't tell if it applies.`, fix:"Add a line like \"Owner: IT Service Desk. Last reviewed: December 1, 2026.\" and say who it's for."};
+ }},
+ {id:"sentences", name:"Sentences are short", w:6, run(d, T){
+   const ss = sentences(T.split("\n").filter(l => !/^([-*•]|\d+[.)])\s/.test(l.trim())).join("\n")); if (!ss.length) return {st:"pass", det:"—"};
+   const long = []; sentences(T).forEach(x => { if (words(x.s) > 35) long.push({start:x.start, end:x.start + x.s.length, id:"sentences"}); });
+   const avg = Math.round(ss.reduce((a, x) => a + words(x.s), 0) / ss.length);
+   if (!long.length && avg <= 22) return {st:"pass", det:`Sentences average ${avg} words.`};
+   return {st: long.length >= 2 || avg > 28 ? "fail" : "warn", det:`Sentences average ${avg} words${long.length ? `, and ${long.length} run past 35` : ""}.`, fix:"Aim for under 20 words. Split at \"and,\" \"which\" and \"then.\"", hits:long};
+ }},
+ {id:"paras", name:"Paragraphs are short", w:4, run(d){
+   const long = d.paras.filter(p => words(p.text) > 90);
+   if (!long.length) return {st:"pass", det:"No paragraph runs over 90 words."};
+   return {st:"warn", det:`${long.length} paragraph${long.length > 1 ? "s run" : " runs"} past 90 words.`, fix:"Keep each paragraph to one idea, about three sentences."};
+ }},
+ {id:"scope", name:"Covers one topic", w:4, run(d, T){
+   const n = words(T), how = d.headings.filter(h => /^how (to|do)/i.test(h.text)).length;
+   if (n > 2000 || how >= 3) return {st:"fail", det:`${n} words${how ? ` and ${how} separate "How to" sections` : ""}. Long multi-topic pages make AI answers mix up instructions.`, fix:"Split into one article per task and link them."};
+   if (n > 1200 || how === 2) return {st:"warn", det:`${n} words. This may cover more than one task.`, fix:"Check whether each section could be its own article."};
+   return {st:"pass", det:`${n} words: a manageable single topic.`};
+ }}
+];
+const LABEL = {pass:"Passes", warn:"Worth a look", fail:"Fix this"};
+let state = {text:BEFORE, sel:""};
+
+function analyze(){
+  const T = state.text, d = parse(T);
+  const res = CHECKS.map(c => { const r = T.trim() ? c.run(d, T) : {st:"fail", det:"Paste an article to check."}; return {...c, ...r, hits:(r.hits || []).map(h => ({...h, sev:r.st}))}; });
+  const score = T.trim() ? Math.round(res.reduce((a, r) => a + r.w * (r.st === "pass" ? 1 : r.st === "warn" ? .5 : 0), 0)) : 0;
+  return {res, score, d};
+}
+
+function render(){
+  const {res, score} = analyze(), T = state.text;
+  $("rgc-score").textContent = score;
+  const fails = res.filter(r => r.st === "fail").length, warns = res.filter(r => r.st === "warn").length;
+  const [head, sub] = !T.trim() ? ["Paste an article to begin", "Or load an example to see how it works."] : score >= 85 ? ["Ready for people and AI", "Fix any remaining amber items and it's ready to publish or feed to an assistant."] : score >= 60 ? ["Close, with a few gaps", `${fails} problem${fails === 1 ? "" : "s"} to fix and ${warns} to review before an AI assistant can answer from it reliably.`] : ["Hard to use as it stands", `${fails} problem${fails === 1 ? "" : "s"} to fix. People will struggle to follow it, and an AI assistant is likely to give partial or wrong answers from it.`];
+  $("rgc-verdict").innerHTML = `<h2>${esc(head)}</h2><p>${esc(sub)}</p>`;
+  const order = {fail:0, warn:1, pass:2};
+  const sorted = [...res].sort((a, b) => order[a.st] - order[b.st] || b.w - a.w);
+  $("rgc-checks").innerHTML = sorted.map(r => { const got = r.st === "pass" ? r.w : r.st === "warn" ? r.w / 2 : 0; const c = `var(--${r.st})`;
+    return `<li class="${state.sel === r.id ? "rg-on" : ""}"><button type="button" data-id="${r.id}" aria-pressed="${state.sel === r.id}"><span class="rg-dot" style="--c:${c}" aria-label="${LABEL[r.st]}"></span>
+      <span><span class="rg-cname">${esc(r.name)}</span><span class="rg-cdet" style="display:block">${esc(r.det)}</span>${r.st !== "pass" && r.fix ? `<span class="rg-cfix" style="display:block">${esc(r.fix)}</span>` : ""}</span>
+      <span class="rg-pts">${got} of ${r.w} pts<span class="rg-bar"><i style="width:${got / r.w * 100}%;--c:${c}"></i></span></span></button></li>`; }).join("");
+  // marked-up article: non-overlapping spans, fail beats warn, longer first
+  const hits = res.flatMap(r => r.hits).sort((a, b) => a.start - b.start || (a.sev === "fail" ? -1 : 1) || (b.end - b.start) - (a.end - a.start));
+  let html = "", pos = 0; const name = Object.fromEntries(CHECKS.map(c => [c.id, c.name]));
+  hits.forEach(h => { if (h.start < pos) return; html += esc(T.slice(pos, h.start)) + `<mark class="${h.sev === "fail" ? "rg-f" : ""}${state.sel === h.id ? " rg-sel" : ""}" title="${esc(name[h.id])}">${esc(T.slice(h.start, h.end))}</mark>`; pos = h.end; });
+  html += esc(T.slice(pos));
+  $("rgc-doc").innerHTML = T.trim() ? html : `<span class="rg-hint">Your article appears here with problems highlighted.</span>`;
+  $("rgc-doc").classList.toggle("rg-filter", !!state.sel);
+  const sel = res.find(r => r.id === state.sel);
+  $("rgc-markhint").textContent = sel ? (sel.hits.length ? `Showing marks for "${sel.name}". Select it again to show all.` : `"${sel.name}" has nothing to mark in the text. Select it again to show all.`) : "Red marks are problems; amber marks are worth a look. Select a finding above to show only its marks.";
+  const w = words(T); $("rgc-stats").textContent = T.trim() ? `${w} words · about ${Math.max(1, Math.round(w / 230))} min read` : "";
+}
+
+const ta = $("rgc-text");
+function setText(t){ state.text = t; state.sel = ""; ta.value = t; render(); }
+let tmr; ta.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => { state.text = ta.value; render(); }, 200); });
+$("rgc-bad").addEventListener("click", () => setText(BEFORE));
+$("rgc-good").addEventListener("click", () => setText(AFTER));
+$("rgc-clear").addEventListener("click", () => { setText(""); ta.focus(); });
+$("rgc-checks").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return; state.sel = state.sel === b.dataset.id ? "" : b.dataset.id; render(); const m = $("rgc-doc").querySelector("mark.rg-sel"); if (m) m.scrollIntoView({block:"nearest", behavior:"smooth"}); });
+ta.value = state.text; render();
+}
+</script>
+
+</body>
+</html>

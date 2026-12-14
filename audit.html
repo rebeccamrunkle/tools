@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content audit triage | Rebecca Gatesman</title>
+<meta name="description" content="Paste a content inventory and get a keep, update, merge, retire or review recommendation for every page, with the reason.">
+<meta property="og:title" content="Content audit triage">
+<meta property="og:description" content="Paste a content inventory and get a keep, update, merge, retire or review recommendation for every page, with the reason.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rebeccagatesman.com/audit.html">
+<meta name="color-scheme" content="light dark">
+<style>
+html,body{margin:0;background:#fff}
+@media (prefers-color-scheme:dark){html,body{background:#101418}}
+.rg-nav{font:600 14px/1.4 Manrope,"Segoe UI",system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;max-width:1240px;margin:0 auto;padding:16px max(5vw,16px) 0}
+.rg-nav a{color:#101418;text-decoration:none}
+.rg-nav a:hover{text-decoration:underline}
+.rg-nav .rg-me{font-weight:800}
+@media (prefers-color-scheme:dark){.rg-nav a{color:#eef1f4}}
+</style>
+</head>
+<body>
+<nav class="rg-nav" aria-label="Site"><a class="rg-me" href="https://rebeccagatesman.com">Rebecca Gatesman</a><span><a href="./">All tools</a></span></nav>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work: an audit deliverable a content lead would hand to stakeholders
+   IDEA the content inventory spreadsheet, with the decisions already made
+   PICTURE every page drawn as one tile, grouped by recommended action, beside the before-and-after page count
+   COLOUR white ground, ink #101418, yellow slab behind the page-count figure only; four muted action colours
+   TYPE Manrope 800 for titles and figures, Manrope for text
+   LAYOUT laptop: title, then result band (count + tiles) over the full width, settings and data beside; table below. phone: stacked */
+.rg-tool{--bg:#fff;--surface:#f6f7f9;--ink:#101418;--muted:#4f5965;--line:#dde1e6;--slab:#ffd84a;--slabink:#101418;--focus:#1b4fd8;--keep:#3f7d5c;--update:#c07a12;--merge:#3d5fc4;--retire:#b8463d;--review:#8a8f98;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rg-tool.rg-auto{--bg:#101418;--surface:#171c22;--ink:#eef1f4;--muted:#a3acb7;--line:#2b323b;--focus:#8fb0ff;--keep:#6cbf8f;--update:#e5a542;--merge:#7f9cf0;--retire:#e57b70;--review:#9aa1ab;color-scheme:dark}}
+:root[data-theme=dark] .rg-tool.rg-auto{--bg:#101418;--surface:#171c22;--ink:#eef1f4;--muted:#a3acb7;--line:#2b323b;--focus:#8fb0ff;--keep:#6cbf8f;--update:#e5a542;--merge:#7f9cf0;--retire:#e57b70;--review:#9aa1ab;color-scheme:dark}
+.rg-tool *{box-sizing:border-box;min-width:0}
+.rg-tool [hidden]{display:none!important}
+.rg-tool .rg-wrap{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.rg-tool h1{font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.rg-tool h2{font-weight:800;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0}
+.rg-tool p{margin:0}
+.rg-tool .rg-lede{color:var(--muted);max-width:66ch;margin-bottom:24px}
+.rg-tool .rg-result{display:grid;gap:24px;padding:22px;border:1px solid var(--line);border-radius:10px;margin-bottom:24px}
+@media (min-width:860px){.rg-tool .rg-result{grid-template-columns:300px minmax(0,1fr)}}
+.rg-tool .rg-count{background:var(--slab);color:var(--slabink);border-radius:8px;padding:18px 20px;align-self:start}
+.rg-tool .rg-count .rg-big{font-weight:800;font-size:clamp(40px,5vw,56px);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.rg-tool .rg-count .rg-from{font-weight:700;font-size:15px;margin-top:8px}
+.rg-tool .rg-count .rg-sub{font-size:14px;margin-top:6px}
+.rg-tool .rg-tiles{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
+.rg-tool .rg-tile{width:var(--t,14px);height:var(--t,14px);border-radius:2px;background:var(--c)}
+.rg-tool .rg-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px}
+.rg-tool .rg-legend button{font:600 14px Manrope,system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:99px;padding:6px 10px;min-height:38px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.rg-tool .rg-legend button[aria-pressed=true]{border-color:var(--ink)}
+.rg-tool .rg-legend i{width:12px;height:12px;border-radius:2px;background:var(--c);display:inline-block}
+.rg-tool .rg-legend b{font-weight:800}
+.rg-tool .rg-grid{display:grid;gap:24px;align-items:start}
+@media (min-width:860px){.rg-tool .rg-grid{grid-template-columns:minmax(0,1fr) 320px}}
+@media (max-width:859px){.rg-tool .rg-panel{order:-1}}
+.rg-tool .rg-panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px}
+.rg-tool label,.rg-tool .rg-lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.rg-tool .rg-hint{font-weight:500;color:var(--muted);font-size:13px}
+.rg-tool textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+.rg-tool textarea.rg-drag{border-color:var(--ink);border-style:dashed}
+.rg-tool select,.rg-tool input[type=number]{width:100%;font:500 16px Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.rg-tool .rg-maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rg-tool .rg-maps label{font-size:13px;margin-bottom:4px}
+.rg-tool input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.rg-tool .rg-val{float:right;font-weight:800}
+.rg-tool .rg-btns{display:flex;flex-wrap:wrap;gap:8px}
+.rg-tool .rg-btn{font:700 14px Manrope,system-ui,sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 13px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center}
+.rg-tool .rg-btn.rg-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.rg-tool .rg-file{position:absolute;width:1px;height:1px;opacity:0}
+.rg-tool button:focus-visible,.rg-tool input:focus-visible,.rg-tool select:focus-visible,.rg-tool textarea:focus-visible,.rg-tool .rg-file:focus-visible + label{outline:2px solid var(--focus);outline-offset:2px}
+.rg-tool .rg-status{font-size:13px;color:var(--muted);min-height:1.2em}
+.rg-tool .rg-err{color:var(--retire);font-weight:600}
+.rg-tool .rg-tablehead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rg-tool .rg-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.rg-tool table{width:100%;border-collapse:collapse;font-size:14px}
+.rg-tool th{text-align:left;font-size:13px;font-weight:700;color:var(--muted);padding:10px 12px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.rg-tool td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.rg-tool tr:last-child td{border-bottom:0}
+.rg-tool td.rg-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg-tool .rg-pill{display:inline-block;font-weight:700;font-size:12.5px;padding:3px 9px;border-radius:99px;color:#fff;background:var(--c);white-space:nowrap}
+:root[data-theme=dark] .rg-tool.rg-auto .rg-pill{color:#101418}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rg-tool.rg-auto .rg-pill{color:#101418}}
+.rg-tool .rg-page b{display:block;font-weight:600;overflow-wrap:anywhere}
+.rg-tool .rg-page span{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.rg-tool .rg-why{color:var(--ink);max-width:46ch}
+.rg-tool .rg-why small{display:block;color:var(--muted);font-size:12.5px}
+.rg-tool .rg-more{margin-top:10px}
+.rg-tool .rg-foot{margin-top:24px;font-size:13px;color:var(--muted)}
+@media (max-width:600px){.rg-tool .rg-result{padding:16px}.rg-tool .rg-tiles{--t:11px!important}.rg-tool .stack thead{display:none}.rg-tool .stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.rg-tool .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 12px;text-align:right}.rg-tool .stack td::before{content:attr(data-l);font-weight:700;color:var(--muted);font-size:12.5px;text-align:left}.rg-tool .stack td.rg-page,.rg-tool .stack td.rg-why{display:block;text-align:left}.rg-tool .stack td.rg-page::before,.rg-tool .stack td.rg-why::before{display:none}}
+</style>
+
+<div class="rg-tool rg-auto" id="rg-audit">
+<div class="rg-wrap">
+  <h1>Content audit triage</h1>
+  <p class="rg-lede">Paste or upload your content inventory: one row per page, with visits and the last-updated date. Each page gets a recommendation (keep, update, merge, retire or review) with the reason, plus a projected page count after cleanup.</p>
+
+  <section class="rg-result" aria-live="polite">
+    <div class="rg-count" id="rga-count"></div>
+    <div><div class="rg-tiles" id="rga-tiles" role="img"></div><div class="rg-legend" id="rga-legend" role="group" aria-label="Filter by action"></div></div>
+  </section>
+
+  <div class="rg-grid">
+    <section>
+      <div class="rg-tablehead"><h2 id="rga-th">Pages</h2>
+        <div class="rg-btns"><button type="button" class="rg-btn" id="rga-copy">Copy as CSV</button><button type="button" class="rg-btn rg-ghost" id="rga-dl" hidden>Download CSV</button></div></div>
+      <div class="rg-scroll"><table class="stack"><thead><tr><th>Action</th><th>Page</th><th style="text-align:right">Visits</th><th>Updated</th><th>Why</th></tr></thead><tbody id="rga-rows"></tbody></table></div>
+      <button type="button" class="rg-btn rg-ghost rg-more" id="rga-more" hidden>Show more</button>
+      <p class="rg-status" id="rga-status" role="status"></p>
+    </section>
+
+    <aside class="rg-panel">
+      <div><label for="rga-data">Your inventory <span class="rg-hint">CSV or pasted from a spreadsheet</span></label>
+        <textarea id="rga-data" spellcheck="false"></textarea></div>
+      <div class="rg-btns">
+        <input type="file" id="rga-file" class="rg-file" accept=".csv,.tsv,.txt,text/csv,text/plain"><label for="rga-file" class="rg-btn rg-ghost" style="margin:0">Upload file</label>
+        <button type="button" class="rg-btn rg-ghost" id="rga-sample">Load example</button>
+      </div>
+      <p class="rg-status" id="rga-parse"></p>
+      <div class="rg-maps" id="rga-maps"></div>
+      <div><label for="rga-low">Low traffic: bottom <span class="rg-val" id="rga-lowv"></span></label><input type="range" id="rga-low" min="5" max="50" step="5"></div>
+      <div><label for="rga-stale">Needs a review after <span class="rg-val" id="rga-stalev"></span></label><input type="range" id="rga-stale" min="6" max="36" step="6"></div>
+      <div><label for="rga-sim">Duplicate titles: how similar <span class="rg-val" id="rga-simv"></span></label><input type="range" id="rga-sim" min="40" max="90" step="5"></div>
+      <p class="rg-hint">Pages that are rarely visited and older than twice the review age are recommended for retirement. Nothing you paste leaves your browser.</p>
+    </aside>
+  </div>
+  <p class="rg-foot">Example data is a fictional university IT help site. Built by Rebecca Gatesman.</p>
+</div>
+</div>
+
+<script>
+{
+const root = document.getElementById("rg-audit");
+const $ = (id) => root.querySelector("#" + id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACTIONS = [["update","Update","--update"],["merge","Merge","--merge"],["retire","Retire","--retire"],["review","Review","--review"],["keep","Keep","--keep"]];
+const AL = Object.fromEntries(ACTIONS.map(a => [a[0], a]));
+
+const SAMPLE = `Title,URL,Visits (12 mo),Last updated,Owner
+Reset your password,/help/accounts/reset-password,48210,2026-09-14,Service Desk
+How to reset your password,/kb/password-reset-howto,3120,2023-02-02,
+Password reset for students,/students/password-reset,1904,2022-08-19,Student Tech
+Connect to campus Wi-Fi,/help/network/wifi,22450,2025-08-30,Network Team
+Wi-Fi setup instructions for Mac,/help/network/wifi-mac,1610,2022-01-11,Network Team
+Set up multi-factor authentication,/help/accounts/mfa,31877,2026-07-02,Security
+Multi-factor authentication FAQ,/help/accounts/mfa-faq,6420,2024-03-15,Security
+Request software for your computer,/help/software/request,9050,2025-11-20,Service Desk
+Free software for students,/students/software,15300,2024-01-09,Student Tech
+Install Microsoft 365,/help/software/m365,19870,2026-05-05,Service Desk
+Install Office 2016,/help/software/office-2016,210,2019-06-12,
+Connect to the VPN,/help/network/vpn,12045,2026-01-28,Network Team
+VPN connection instructions,/kb/vpn-instructions,890,2021-10-04,
+Print from your laptop,/help/printing/laptop,7340,2024-09-01,Library IT
+Printing FAQ,/help/printing/faq,1205,2022-05-17,Library IT
+Add money to your print account,/help/printing/print-account,4480,2025-08-11,Library IT
+Classroom technology support,/help/classrooms,3890,2025-01-15,Academic Tech
+Request a classroom tech training,/help/classrooms/training,420,2025-10-02,Academic Tech
+Zoom for teaching,/help/teaching/zoom,5610,2023-11-30,Academic Tech
+Record lectures with Panopto,/help/teaching/panopto,8820,2026-02-14,Academic Tech
+Lecture capture overview,/help/teaching/lecture-capture,350,2021-03-09,
+Get started with Canvas,/help/teaching/canvas,14400,2026-08-20,Academic Tech
+Blackboard migration timeline,/help/teaching/blackboard-migration,95,2020-07-01,
+Report a phishing email,/help/security/phishing,6740,2026-03-03,Security
+Security awareness newsletter archive,/help/security/newsletter,60,2021-12-01,Security
+Find your student ID number,/students/student-id,5210,2023-07-18,
+Order a new ID card,/students/id-card,3970,2025-06-06,Card Office
+Use Duo on a new phone,/help/accounts/duo-new-phone,9910,2026-10-10,Security
+Duo enrollment guide,/help/accounts/duo-enroll,2240,2022-04-22,Security
+IT service status,/status,27600,2026-12-01,Service Desk
+Contact the IT Service Desk,/help/contact,18350,2026-04-15,Service Desk
+Holiday hours 2023,/help/holiday-hours-2023,40,2023-12-12,
+Request a guest network account,/help/network/guest,1880,2024-12-05,Network Team
+Back up your files with OneDrive,/help/storage/onedrive,6030,2025-09-09,Service Desk
+Shared drive request form,/help/storage/shared-drive,1150,2023-05-25,
+Accessibility tools on campus computers,/help/accessibility,980,2026-06-30,Accessibility`;
+
+const ALIASES = {title:["title","page title","name","page"], url:["url","address","path","link","page url","slug"], views:["visits","views","pageviews","page views","sessions","users","traffic","hits"], updated:["last updated","updated","modified","last modified","date","date modified","updated on","last reviewed"], owner:["owner","author","team","department","contact"]};
+let state = {text:SAMPLE, low:25, stale:12, sim:55, filter:"", shown:60, map:null, rows:[], headers:[]};
+
+function parseCSV(text){
+  const t = text.replace(/\r\n?/g, "\n").trim(); if (!t) return [];
+  const first = t.split("\n")[0]; const d = (first.match(/\t/g)||[]).length > (first.match(/,/g)||[]).length ? "\t" : (first.match(/;/g)||[]).length > (first.match(/,/g)||[]).length ? ";" : ",";
+  const out = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === d) { row.push(f); f = ""; } else if (c === "\n") { row.push(f); out.push(row); row = []; f = ""; } else f += c; }
+  row.push(f); out.push(row); return out.filter(r => r.some(x => x.trim()));
+}
+function parseDate(s){
+  s = String(s || "").trim(); if (!s) return null; let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/))) return new Date(+m[1], +m[2]-1, +(m[3]||1));
+  if ((m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/))) { let y = +m[3]; if (y < 100) y += 2000; return new Date(y, +m[1]-1, +m[2]); }
+  const p = Date.parse(s); return isNaN(p) ? null : new Date(p);
+}
+const num = (s) => { const n = parseFloat(String(s || "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
+const STOP = new Set("a an the and or for to of in on your you how with from by at is are using use guide instructions faq overview page".split(" "));
+const toks = (s) => new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).map(w => w.length > 5 ? w.replace(/(ions?|ing|s)$/, "") : w.replace(/s$/, "")).filter(w => w.length > 1 && !STOP.has(w)));
+function sim(a, b){ if (!a.size || !b.size) return 0; let n = 0; a.forEach(x => b.has(x) && n++); return n / (a.size + b.size - n); }
+const fmtDate = (d) => d ? d.toLocaleDateString(undefined, {year:"numeric", month:"short"}) : "Unknown";
+const monthsAgo = (d, now) => d ? (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth() : null;
+
+function detect(headers){
+  const h = headers.map(x => x.trim().toLowerCase()); const map = {};
+  for (const k of Object.keys(ALIASES)) { let i = h.findIndex(x => ALIASES[k].includes(x)); if (i < 0) i = h.findIndex(x => ALIASES[k].some(a => x.includes(a))); map[k] = i; }
+  if (map.title < 0) map.title = map.url; return map;
+}
+
+function load(){
+  const grid = parseCSV(state.text);
+  if (grid.length < 2) { state.rows = []; state.headers = grid[0] || []; $("rga-parse").innerHTML = grid.length ? `<span class="rg-err">Add at least one page under the header row.</span>` : ""; renderMaps(); return; }
+  const headers = grid[0];
+  if (!state.map || state.headers.join("|") !== headers.join("|")) state.map = detect(headers);
+  state.headers = headers;
+  const m = state.map;
+  state.rows = grid.slice(1).map((r, i) => ({i, title:(r[m.title] ?? "").trim() || (r[m.url] ?? "").trim() || `Row ${i+2}`, url: m.url >= 0 && m.url !== m.title ? (r[m.url] ?? "").trim() : "", views: m.views >= 0 ? num(r[m.views]) : null, updated: m.updated >= 0 ? parseDate(r[m.updated]) : null, owner: m.owner >= 0 ? (r[m.owner] ?? "").trim() : null}));
+  const miss = ["views","updated"].filter(k => m[k] < 0).map(k => k === "views" ? "visits" : "last updated");
+  $("rga-parse").innerHTML = miss.length ? `<span class="rg-err">Couldn't find a ${miss.join(" or ")} column. Choose it below.</span>` : `Read ${state.rows.length} pages.`;
+  renderMaps();
+}
+
+function renderMaps(){
+  const opts = (k) => `<option value="-1">None</option>` + state.headers.map((h, i) => `<option value="${i}"${state.map && state.map[k] === i ? " selected" : ""}>${esc(h || "Column " + (i+1))}</option>`).join("");
+  $("rga-maps").innerHTML = state.headers.length ? [["title","Page title"],["url","URL"],["views","Visits"],["updated","Last updated"],["owner","Owner"]].map(([k,l]) => `<div><label for="rga-m-${k}">${l}</label><select id="rga-m-${k}" data-k="${k}">${opts(k)}</select></div>`).join("") : "";
+}
+
+function triage(){
+  const now = new Date(); const rows = state.rows.map(r => ({...r, t:toks(r.title), action:"keep", why:"", note:""}));
+  const vs = rows.map(r => r.views).filter(v => v != null).sort((a,b) => a-b);
+  const cut = vs.length ? vs[Math.max(0, Math.ceil(vs.length * state.low / 100) - 1)] : null;
+  const low = (r) => r.views != null && cut != null && r.views <= cut;
+  const th = state.sim / 100;
+  // merge: point each page at its most similar higher-traffic page
+  rows.forEach(r => { let best = null, bs = 0; rows.forEach(o => { if (o === r) return; const s = sim(r.t, o.t); if (s >= th && (o.views ?? -1) > (r.views ?? -1) && s > bs) { best = o; bs = s; } }); r.into = best; });
+  rows.forEach(r => {
+    const age = monthsAgo(r.updated, now); const v = r.views == null ? "unknown visits" : `${r.views.toLocaleString()} visits`;
+    if (r.into) { r.action = "merge"; r.why = `Overlaps with "${r.into.title}", which gets more visits. Fold anything unique into that page and redirect.`; }
+    else if (low(r) && age != null && age >= state.stale * 2) { r.action = "retire"; r.why = `Few visits (${v}) and not updated in ${Math.floor(age/12) >= 1 ? Math.floor(age/12) + "+ years" : age + " months"}. Confirm with the owner, then remove and redirect.`; }
+    else if (age != null && age >= state.stale && !low(r)) { r.action = "update"; r.why = `People still use it (${v}), but it hasn't been updated in ${age} months. Check it for accuracy first.`; }
+    else if (low(r)) { r.action = "review"; r.why = `Rarely visited (${v}). Check whether people can find it, or whether it's needed.`; }
+    else if (age == null) { r.action = "review"; r.why = "No last-updated date, so there's no way to tell if it's current. Add a review date."; }
+    else { r.action = "keep"; r.why = `Visited and current (${v}, updated ${age} months ago).`; }
+    if (r.owner === "") r.note = "No owner listed";
+  });
+  return rows;
+}
+
+function render(){
+  const rows = triage(); state.out = rows;
+  const c = Object.fromEntries(ACTIONS.map(a => [a[0], rows.filter(r => r.action === a[0]).length]));
+  const total = rows.length, after = total - c.merge - c.retire, pct = total ? Math.round((1 - after / total) * 100) : 0;
+  $("rga-count").innerHTML = total ? `<div class="rg-big">${after.toLocaleString()} pages</div><div class="rg-from">down from ${total.toLocaleString()}, a ${pct}% cut</div><div class="rg-sub">${c.update} to update first. ${rows.filter(r => r.note).length} have no owner.</div>` : `<div class="rg-big">0 pages</div><div class="rg-from">Paste an inventory to begin</div>`;
+  const order = ACTIONS.map(a => a[0]);
+  const tiles = [...rows].sort((a,b) => order.indexOf(a.action) - order.indexOf(b.action)).slice(0, 3000);
+  $("rga-tiles").style.setProperty("--t", total <= 60 ? "26px" : total <= 200 ? "18px" : total <= 800 ? "12px" : "8px");
+  $("rga-tiles").innerHTML = tiles.map(r => `<span class="rg-tile" style="--c:var(${AL[r.action][2]})" title="${esc(r.title)}: ${AL[r.action][1]}"></span>`).join("");
+  $("rga-tiles").setAttribute("aria-label", ACTIONS.map(a => `${c[a[0]]} ${a[1].toLowerCase()}`).join(", "));
+  $("rga-legend").innerHTML = `<button type="button" data-a="" aria-pressed="${!state.filter}">All <b>${total}</b></button>` + ACTIONS.map(([k,l,v]) => `<button type="button" data-a="${k}" aria-pressed="${state.filter === k}"><i style="--c:var(${v})"></i>${l} <b>${c[k]}</b></button>`).join("");
+  const list = rows.filter(r => !state.filter || r.action === state.filter).sort((a,b) => order.indexOf(a.action) - order.indexOf(b.action) || (b.views ?? 0) - (a.views ?? 0));
+  $("rga-th").textContent = state.filter ? `${AL[state.filter][1]}: ${list.length} pages` : `All ${list.length} pages`;
+  $("rga-rows").innerHTML = list.slice(0, state.shown).map(r => `<tr><td data-l="Action"><span class="rg-pill" style="--c:var(${AL[r.action][2]})">${AL[r.action][1]}</span></td><td class="rg-page"><b>${esc(r.title)}</b>${r.url ? `<span>${esc(r.url)}</span>` : ""}</td><td class="rg-num" data-l="Visits">${r.views == null ? "—" : r.views.toLocaleString()}</td><td data-l="Updated" style="white-space:nowrap">${fmtDate(r.updated)}</td><td class="rg-why">${esc(r.why)}${r.note ? `<small>${esc(r.note)}</small>` : ""}</td></tr>`).join("") || `<tr><td colspan="5">No pages in this group.</td></tr>`;
+  $("rga-more").hidden = list.length <= state.shown;
+  $("rga-more").textContent = `Show ${Math.min(60, list.length - state.shown)} more`;
+}
+
+function csvOut(){
+  const q = (s) => /[",\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s);
+  return [["Action","Title","URL","Visits","Last updated","Owner","Reason","Merge into"].join(",")].concat(state.out.map(r => [AL[r.action][1], r.title, r.url, r.views ?? "", r.updated ? r.updated.toISOString().slice(0,10) : "", r.owner ?? "", r.why, r.into ? r.into.title : ""].map(q).join(","))).join("\n");
+}
+function setStatus(t){ $("rga-status").textContent = t; clearTimeout(root._st); root._st = setTimeout(() => $("rga-status").textContent = "", 3500); }
+function syncSliders(){ $("rga-low").value = state.low; $("rga-lowv").textContent = state.low + "%"; $("rga-stale").value = state.stale; $("rga-stalev").textContent = state.stale + " months"; $("rga-sim").value = state.sim; $("rga-simv").textContent = state.sim + "%"; }
+function refresh(){ load(); state.shown = 60; render(); }
+
+$("rga-data").value = state.text;
+let tmr; $("rga-data").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { state.text = e.target.value; refresh(); }, 250); });
+$("rga-maps").addEventListener("change", e => { const s = e.target.closest("select"); if (!s) return; state.map[s.dataset.k] = +s.value; const keep = state.map; load(); state.map = keep; render(); });
+["low","stale","sim"].forEach(k => $("rga-" + k).addEventListener("input", e => { state[k] = +e.target.value; syncSliders(); render(); }));
+$("rga-legend").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.filter = b.dataset.a; state.shown = 60; render(); });
+$("rga-more").addEventListener("click", () => { state.shown += 60; render(); });
+$("rga-sample").addEventListener("click", () => { state.text = SAMPLE; state.map = null; $("rga-data").value = SAMPLE; refresh(); setStatus("Example loaded."); });
+function readFile(f){ if (!f) return; if (f.size > 8e6) { $("rga-parse").innerHTML = `<span class="rg-err">That file is over 8 MB. Try exporting only the columns listed above.</span>`; return; } const fr = new FileReader(); fr.onload = () => { state.text = String(fr.result); state.map = null; $("rga-data").value = state.text; refresh(); }; fr.readAsText(f); }
+$("rga-file").addEventListener("change", e => readFile(e.target.files[0]));
+const ta = $("rga-data");
+ta.addEventListener("dragover", e => { e.preventDefault(); ta.classList.add("rg-drag"); });
+ta.addEventListener("dragleave", () => ta.classList.remove("rg-drag"));
+ta.addEventListener("drop", e => { e.preventDefault(); ta.classList.remove("rg-drag"); readFile(e.dataTransfer.files[0]); });
+$("rga-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(csvOut()); setStatus("Copied. Paste into a spreadsheet."); } catch { setStatus("Copy didn't work in this browser."); } });
+if (!window.claude) { const b = $("rga-dl"); b.hidden = false; b.addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csvOut()], {type:"text/csv"})); a.download = "content-audit-triage.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }); }
+syncSliders(); refresh();
+}
+</script>
+
+</body>
+</html>

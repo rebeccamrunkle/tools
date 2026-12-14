@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content tools | Rebecca Gatesman</title>
+<meta name="description" content="Free tools for knowledge management and content strategy: plan expert interviews, triage a content audit, and check articles for AI readiness.">
+<meta property="og:title" content="Content tools">
+<meta property="og:description" content="Free tools for knowledge management and content strategy: plan expert interviews, triage a content audit, and check articles for AI readiness.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rebeccagatesman.com/">
+<meta name="color-scheme" content="light dark">
+<style>
+html,body{margin:0;background:#fff}
+@media (prefers-color-scheme:dark){html,body{background:#101418}}
+.rg-nav{font:600 14px/1.4 Manrope,"Segoe UI",system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;max-width:1240px;margin:0 auto;padding:16px max(5vw,16px) 0}
+.rg-nav a{color:#101418;text-decoration:none}
+.rg-nav a:hover{text-decoration:underline}
+.rg-nav .rg-me{font-weight:800}
+@media (prefers-color-scheme:dark){.rg-nav a{color:#eef1f4}}
+</style>
+</head>
+<body>
+<nav class="rg-nav" aria-label="Site"><a class="rg-me" href="https://rebeccagatesman.com">Rebecca Gatesman</a><span><a href="./">All tools</a></span></nav>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work: a practitioner's small toolkit page, read by hiring managers and clients
+   IDEA a shelf of three working instruments, each shown as a miniature of its own output
+   PICTURE three cards, each with a drawn miniature: the timed run sheet, the tile grid of pages, the score slab
+   COLOUR white ground, ink #101418, yellow slab only behind each miniature's key figure; action colours from the audit tool
+   TYPE Manrope 800 + Manrope
+   LAYOUT laptop: title and intro across the top, three cards in one row; phone: one column */
+.rg-tool{--bg:#fff;--surface:#f6f7f9;--ink:#101418;--muted:#4f5965;--line:#dde1e6;--slab:#ffd84a;--keep:#3f7d5c;--update:#c07a12;--merge:#3d5fc4;--retire:#b8463d;--review:#8a8f98;--focus:#1b4fd8;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+@media (prefers-color-scheme:dark){.rg-tool.rg-auto{--bg:#101418;--surface:#171c22;--ink:#eef1f4;--muted:#a3acb7;--line:#2b323b;--focus:#8fb0ff}}
+.rg-tool *{box-sizing:border-box;min-width:0}
+.rg-tool .rg-wrap{max-width:1240px;margin:0 auto;padding-block:clamp(28px,5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.rg-tool h1{font-weight:800;font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.rg-tool .rg-lede{color:var(--muted);max-width:62ch;font-size:17px;margin:0 0 36px}
+.rg-tool .rg-cards{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.rg-tool .rg-card{display:grid;grid-template-rows:auto 1fr auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.rg-tool .rg-card:hover{border-color:var(--ink)}
+.rg-tool .rg-card:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.rg-tool .rg-mini{background:var(--surface);border-bottom:1px solid var(--line);height:190px;padding:20px;display:grid;place-items:center}
+.rg-tool .rg-body{padding:20px 22px 8px}
+.rg-tool h2{font-weight:800;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px}
+.rg-tool .rg-body p{margin:0;color:var(--muted)}
+.rg-tool .rg-go{padding:12px 22px 20px;font-weight:700}
+.rg-tool .rg-go::after{content:" →"}
+.rg-tool .m-sheet{width:100%;max-width:260px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:11px}
+.rg-tool .m-sheet .h{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid var(--ink);font-weight:800}
+.rg-tool .m-sheet .h span{background:var(--slab);color:#101418;padding:2px 6px;border-radius:3px}
+.rg-tool .m-sheet .r{display:grid;grid-template-columns:56px 1fr;border-bottom:1px solid var(--line)}
+.rg-tool .m-sheet .r:last-child{border-bottom:0}
+.rg-tool .m-sheet .r b{white-space:nowrap;padding:6px 8px;border-right:1px solid var(--line)}
+.rg-tool .m-sheet .r i{display:block;height:5px;border-radius:3px;background:var(--line);margin:9px 10px 0}
+.rg-tool .m-sheet .r i + i{width:60%;margin-top:5px;margin-bottom:8px}
+.rg-tool .m-tiles{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;width:100%;max-width:280px}
+.rg-tool .m-tiles .n{background:var(--slab);color:#101418;border-radius:6px;padding:10px 12px;font-weight:800;font-size:24px;line-height:1;letter-spacing:-.02em}
+.rg-tool .m-tiles .n small{display:block;font-size:11px;font-weight:700;margin-top:4px;letter-spacing:0}
+.rg-tool .m-tiles .g{display:flex;flex-wrap:wrap;gap:3px}
+.rg-tool .m-tiles .g s{width:13px;height:13px;border-radius:2px;background:var(--c)}
+.rg-tool .m-score{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;width:100%;max-width:280px}
+.rg-tool .m-score .n{background:var(--slab);color:#101418;border-radius:6px;padding:8px 12px;text-align:center;font-weight:800;font-size:34px;line-height:1;letter-spacing:-.03em}
+.rg-tool .m-score .n small{display:block;font-size:10px;font-weight:700;letter-spacing:0}
+.rg-tool .m-score ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.rg-tool .m-score li{display:grid;grid-template-columns:9px 1fr;gap:7px;align-items:center}
+.rg-tool .m-score li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.rg-tool .m-score li i{height:5px;border-radius:3px;background:var(--line)}
+.rg-tool .rg-about{margin-top:40px;display:grid;gap:20px;border-top:2px solid var(--ink);padding-top:24px}
+@media (min-width:860px){.rg-tool .rg-about{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.rg-tool .rg-about h3{font-weight:800;font-size:18px;margin:0 0 4px}
+.rg-tool .rg-about p{margin:0;color:var(--muted);max-width:60ch}
+.rg-tool .rg-about a{color:var(--ink);font-weight:700}
+</style>
+
+<div class="rg-tool rg-auto">
+<div class="rg-wrap">
+  <h1>Content tools</h1>
+  <p class="rg-lede">Small, free tools from my knowledge management and content strategy work. Each runs entirely in your browser: nothing you type or paste is stored or sent anywhere.</p>
+  <div class="rg-cards">
+    <a class="rg-card" href="interview.html">
+      <div class="rg-mini" aria-hidden="true"><div class="m-sheet"><div class="h">Interview guide <span>30 min</span></div><div class="r"><b>7 min</b><span><i></i><i></i></span></div><div class="r"><b>11 min</b><span><i></i><i></i></span></div><div class="r"><b>5 min</b><span><i></i><i></i></span></div></div></div>
+      <div class="rg-body"><h2>Expert interview guide builder</h2><p>Plan a knowledge-capture interview with a subject-matter expert. Get a timed question guide with follow-ups, plus a template for turning the answers into an article.</p></div>
+      <div class="rg-go">Plan an interview</div>
+    </a>
+    <a class="rg-card" href="audit.html">
+      <div class="rg-mini" aria-hidden="true"><div class="m-tiles"><div class="n">26<small>from 36 pages</small></div><div class="g" id="rg-mtiles"></div></div></div>
+      <div class="rg-body"><h2>Content audit triage</h2><p>Paste a content inventory with visits and last-updated dates. Every page gets keep, update, merge, retire or review, with the reason, and you see the page count after cleanup.</p></div>
+      <div class="rg-go">Triage a content audit</div>
+    </a>
+    <a class="rg-card" href="checker.html">
+      <div class="rg-mini" aria-hidden="true"><div class="m-score"><div class="n">28<small>out of 100</small></div><ul><li style="--c:var(--retire)"><i></i></li><li style="--c:var(--retire)"><i></i></li><li style="--c:var(--update)"><i></i></li><li style="--c:var(--update)"><i></i></li><li style="--c:var(--keep)"><i></i></li></ul></div></div>
+      <div class="rg-body"><h2>AI-readiness checker</h2><p>Paste a help article or knowledge base page. See how easily people, and AI assistants, can use it, with each problem marked in the text and a fix for it.</p></div>
+      <div class="rg-go">Check an article</div>
+    </a>
+  </div>
+  <section class="rg-about">
+    <div><h3>Why these exist</h3><p>I turn scattered institutional knowledge into content that people and AI can actually use. These tools package parts of that method: capture what experts know, cut what's outdated, and write so answers hold up when an AI pulls out a single section.</p></div>
+    <div><h3>Want this done for your knowledge base?</h3><p>I'm open to full-time roles and select contract work: audits, information architecture, governance and AI-ready content cleanup. <a href="https://rebeccagatesman.com">See my work at rebeccagatesman.com</a>.</p></div>
+  </section>
+</div>
+</div>
+<script>
+{ const g = document.getElementById("rg-mtiles"); const mix = [["update",9],["merge",3],["retire",7],["review",2],["keep",10]]; g.innerHTML = mix.map(([k,n]) => `<s style="--c:var(--${k})"></s>`.repeat(n)).join(""); }
+</script>
+
+</body>
+</html>
