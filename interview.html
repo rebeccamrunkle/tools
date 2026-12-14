@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Expert interview guide builder | Rebecca Gatesman</title>
+<title>Expert interview guide builder | Rebecca Runkle</title>
 <meta name="description" content="Plan a knowledge-capture interview with a subject-matter expert: a timed question guide and a template for turning answers into content.">
 <meta property="og:title" content="Expert interview guide builder">
 <meta property="og:description" content="Plan a knowledge-capture interview with a subject-matter expert: a timed question guide and a template for turning answers into content.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://tools.rebeccagatesman.com/interview.html">
+<meta property="og:url" content="https://tools.rebeccarunkle.com/interview.html">
 <meta name="color-scheme" content="light dark">
 <style>
 html,body{margin:0;background:#fff}
@@ -21,7 +21,7 @@ html,body{margin:0;background:#fff}
 </style>
 </head>
 <body>
-<nav class="rg-nav" aria-label="Site"><a class="rg-me" href="https://rebeccagatesman.com">Rebecca Gatesman</a><span><a href="./">All tools</a></span></nav>
+<nav class="rg-nav" aria-label="Site"><a class="rg-me" href="https://rebeccarunkle.com">Rebecca Runkle</a><span><a href="./">All tools</a></span></nav>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -117,7 +117,7 @@ html,body{margin:0;background:#fff}
       <section class="rg-capture" id="rgi-capture"></section>
     </div>
   </div>
-  <p class="rg-foot">Runs entirely in your browser. Nothing you type is stored or sent anywhere. Built by Rebecca Gatesman.</p>
+  <p class="rg-foot">Runs entirely in your browser. Nothing you type is stored or sent anywhere. Built by Rebecca Runkle.</p>
 </div>
 </div>
 
@@ -240,7 +240,7 @@ function asText(g, cap){
   let n = 0;
   g.phases.forEach(p => { L.push(`${p.name.toUpperCase()} (${p.mins} min)`); p.qs.forEach(x => { n++; L.push(`${n}. ${x.q}`); if (x.pr) L.push(`   Follow up: ${x.pr}`); L.push(`   Listen for: ${x.l}`); }); L.push(""); });
   L.push("CAPTURE TEMPLATE"); cap.rows.forEach(([t,d,f]) => L.push(`- ${t}: ${d} (from: ${f})`));
-  L.push("", "Made with the Expert interview guide builder by Rebecca Gatesman");
+  L.push("", "Made with the Expert interview guide builder by Rebecca Runkle");
   return L.join("\n");
 }
 
