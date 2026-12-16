@@ -84,6 +84,12 @@ html,body{margin:0;background:#fff}
 .rg-tool mark.rg-f{background:var(--hfail);box-shadow:inset 0 -2px 0 var(--fail)}
 .rg-tool .rg-doc.rg-filter mark:not(.rg-sel){background:none;box-shadow:none}
 .rg-tool .rg-foot{margin-top:24px;font-size:13px;color:var(--muted)}
+.rg-tool .rg-foot a{color:inherit}
+.rg-tool .rg-repfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.rg-tool a.rg-btn{text-decoration:none;display:inline-flex;align-items:center}
+.rg-tool .rg-cta{margin-top:40px;border-top:2px solid var(--ink);padding-top:24px;display:grid;gap:16px;align-items:center}
+@media (min-width:860px){.rg-tool .rg-cta{grid-template-columns:minmax(0,1fr) auto;gap:40px}}
+.rg-tool .rg-cta p{color:var(--muted);max-width:68ch;margin-top:6px}
 @media (max-width:600px){.rg-tool textarea{min-height:260px}.rg-tool .rg-scorehead{padding:14px 16px;gap:14px}.rg-tool .rg-score{min-width:96px}.rg-tool .rg-checks button{grid-template-columns:16px minmax(0,1fr);padding:12px 16px}.rg-tool .rg-pts{grid-column:2;text-align:left}.rg-tool .rg-doc{padding:14px 16px}}
 </style>
 
@@ -105,13 +111,19 @@ html,body{margin:0;background:#fff}
     <section class="rg-report" aria-live="polite">
       <div class="rg-scorehead"><div class="rg-score"><b id="rgc-score">0</b><span>out of 100</span></div><div class="rg-verdict" id="rgc-verdict"></div></div>
       <ul class="rg-checks" id="rgc-checks"></ul>
+      <div class="rg-repfoot"><button type="button" class="rg-btn rg-ghost" id="rgc-copy">Copy report</button><span class="rg-stats" id="rgc-copied" role="status"></span></div>
     </section>
   <section class="rg-marked">
     <div class="rg-markhead"><h2>Your article, marked up</h2><p id="rgc-markhint">Red marks are problems; amber marks are worth a look. Select a finding above to show only its marks.</p></div>
     <div class="rg-doc" id="rgc-doc" tabindex="0" aria-label="Article with findings highlighted"></div>
   </section>
   </div>
-  <p class="rg-foot">Checks run entirely in your browser using rules from knowledge base and content design practice. Nothing you paste is stored or sent anywhere. Example article is fictional. Built by Rebecca Runkle.</p>
+  <section class="rg-cta">
+    <div><h2>Want your whole knowledge base checked?</h2>
+      <p>This tool checks one article against 13 rules. On a real project I review the whole knowledge base and rewrite the articles people and AI assistants rely on most. I also set up the templates and style rules that keep new articles this clean.</p></div>
+    <div class="rg-btns"><a class="rg-btn" href="mailto:rebecca.m.runkle@gmail.com?subject=AI-ready%20content">Start a conversation</a><a class="rg-btn rg-ghost" href="https://rebeccarunkle.com/case-studies/">See case studies</a></div>
+  </section>
+  <p class="rg-foot">Checks run entirely in your browser using rules from knowledge base and content design practice. Nothing you paste is stored or sent anywhere. Example article is fictional. Built by <a href="https://rebeccarunkle.com/resume/">Rebecca Runkle</a>.</p>
 </div>
 </div>
 
@@ -224,7 +236,8 @@ const CHECKS = [
    return {st:grade(hits.length, 1, 3), det:`${hits.length} paragraph${hits.length > 1 ? "s start" : " starts"} with "it", "this" or similar, which means nothing if the paragraph is read alone.`, fix:"Repeat the noun: \"Multi-factor authentication must be set up first.\"", hits};
  }},
  {id:"steps", name:"Steps are numbered", w:10, run(d){
-   const seq = /\b(first|then|next|after that|afterwards|finally|once you('ve| have)|step \d)\b/gi; const hits = [];
+   // sequence words, minus everyday uses that aren't steps: "since then", "the first time", "next week", "first-year students"
+   const seq = /\b(?<!\b(?:since|until|by|from|at|the|your|their|our|its|his|her|a|this|that) )(first|then|next|after that|afterwards|finally|once you('ve| have)|step \d)\b(?![- ](?:time|times|name|names|day|days|week|weeks|month|months|year|years|semester|term|quarter|place|class|generation|edition|draft|round|aid)\b)/gi; const hits = [];
    d.paras.forEach(p => { const h = findAll(p.text, seq, "steps"); if (h.length >= 2) h.forEach(x => hits.push({...x, start:x.start + p.start, end:x.end + p.start})); });
    if (!hits.length) return {st:"pass", det: d.lists.some(l => /^\d/.test(l.text)) ? "Steps are in a numbered list." : "No steps buried in paragraphs."};
    return {st:"fail", det:`A sequence of steps is written as a paragraph (${hits.length} words like "then" and "next").`, fix:"Turn it into a numbered list with one action per step.", hits};
@@ -258,7 +271,7 @@ const CHECKS = [
    const long = []; sentences(T).forEach(x => { if (words(x.s) > 35) long.push({start:x.start, end:x.start + x.s.length, id:"sentences"}); });
    const avg = Math.round(ss.reduce((a, x) => a + words(x.s), 0) / ss.length);
    if (!long.length && avg <= 22) return {st:"pass", det:`Sentences average ${avg} words.`};
-   return {st: long.length >= 2 || avg > 28 ? "fail" : "warn", det:`Sentences average ${avg} words${long.length ? `, and ${long.length} run past 35` : ""}.`, fix:"Aim for under 20 words. Split at \"and,\" \"which\" and \"then.\"", hits:long};
+   return {st: long.length >= 2 || avg > 28 ? "fail" : "warn", det:`Sentences average ${avg} words${long.length ? `, and ${long.length} run${long.length === 1 ? "s" : ""} past 35` : ""}.`, fix:"Aim for under 20 words. Split at \"and,\" \"which\" and \"then.\"", hits:long};
  }},
  {id:"paras", name:"Paragraphs are short", w:4, run(d){
    const long = d.paras.filter(p => words(p.text) > 90);
@@ -286,7 +299,7 @@ function render(){
   const {res, score} = analyze(), T = state.text;
   $("rgc-score").textContent = score;
   const fails = res.filter(r => r.st === "fail").length, warns = res.filter(r => r.st === "warn").length;
-  const [head, sub] = !T.trim() ? ["Paste an article to begin", "Or load an example to see how it works."] : score >= 85 ? ["Ready for people and AI", "Fix any remaining amber items and it's ready to publish or feed to an assistant."] : score >= 60 ? ["Close, with a few gaps", `${fails} problem${fails === 1 ? "" : "s"} to fix and ${warns} to review before an AI assistant can answer from it reliably.`] : ["Hard to use as it stands", `${fails} problem${fails === 1 ? "" : "s"} to fix. People will struggle to follow it, and an AI assistant is likely to give partial or wrong answers from it.`];
+  const [head, sub] = !T.trim() ? ["Paste an article to begin", "Or load an example to see how it works."] : score >= 85 ? ["Ready for people and AI", !fails && !warns ? "Nothing left to fix. It's ready to publish or to give to an AI assistant." : `Fix ${[fails ? `${fails} problem${fails === 1 ? "" : "s"}` : "", warns ? `${warns} amber item${warns === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ")} and it's ready to publish or to give to an AI assistant.`] : score >= 60 ? ["Close, with a few gaps", `${fails} problem${fails === 1 ? "" : "s"} to fix and ${warns} to review before an AI assistant can answer from it reliably.`] : ["Hard to use as it stands", `${fails} problem${fails === 1 ? "" : "s"} to fix. People will struggle to follow it, and an AI assistant is likely to give partial or wrong answers from it.`];
   $("rgc-verdict").innerHTML = `<h2>${esc(head)}</h2><p>${esc(sub)}</p>`;
   const order = {fail:0, warn:1, pass:2};
   const sorted = [...res].sort((a, b) => order[a.st] - order[b.st] || b.w - a.w);
@@ -313,6 +326,19 @@ $("rgc-bad").addEventListener("click", () => setText(BEFORE));
 $("rgc-good").addEventListener("click", () => setText(AFTER));
 $("rgc-clear").addEventListener("click", () => { setText(""); ta.focus(); });
 $("rgc-checks").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return; state.sel = state.sel === b.dataset.id ? "" : b.dataset.id; render(); const m = $("rgc-doc").querySelector("mark.rg-sel"); if (m) m.scrollIntoView({block:"nearest", behavior:"smooth"}); });
+function report(){
+  const {res, score, d} = analyze(), title = d.title ? d.title.text.replace(/^#+\s*/, "") : "Untitled";
+  const out = [`AI-readiness check: "${title}"`, `Score: ${score} out of 100 (${$("rgc-verdict").querySelector("h2").textContent})`, ""];
+  [["fail", "Fix this"], ["warn", "Worth a look"], ["pass", "Passes"]].forEach(([st, label]) => {
+    const items = res.filter(r => r.st === st); if (!items.length) return;
+    out.push(label.toUpperCase());
+    items.forEach(r => { out.push(`- ${r.name}: ${r.det}`); if (st !== "pass" && r.fix) out.push(`  Fix: ${r.fix}`); });
+    out.push("");
+  });
+  out.push("Checked with the AI-readiness checker by Rebecca Runkle: https://tools.rebeccarunkle.com/checker.html");
+  return out.join("\n");
+}
+$("rgc-copy").addEventListener("click", async () => { const s = $("rgc-copied"); try { await navigator.clipboard.writeText(report()); s.textContent = "Copied. Paste it into an email or ticket."; } catch { s.textContent = "Copy didn't work in this browser."; } clearTimeout(root._ct); root._ct = setTimeout(() => s.textContent = "", 3500); });
 ta.value = state.text; render();
 }
 </script>

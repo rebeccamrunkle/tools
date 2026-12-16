@@ -90,6 +90,11 @@ html,body{margin:0;background:#fff}
 .rg-tool .rg-why small{display:block;color:var(--muted);font-size:12.5px}
 .rg-tool .rg-more{margin-top:10px}
 .rg-tool .rg-foot{margin-top:24px;font-size:13px;color:var(--muted)}
+.rg-tool .rg-foot a{color:inherit}
+.rg-tool a.rg-btn{text-decoration:none}
+.rg-tool .rg-cta{margin-top:40px;border-top:2px solid var(--ink);padding-top:24px;display:grid;gap:16px;align-items:center}
+@media (min-width:860px){.rg-tool .rg-cta{grid-template-columns:minmax(0,1fr) auto;gap:40px}}
+.rg-tool .rg-cta p{color:var(--muted);max-width:68ch;margin-top:6px}
 @media (max-width:600px){.rg-tool .rg-result{padding:16px}.rg-tool .rg-tiles{--t:11px!important}.rg-tool .stack thead{display:none}.rg-tool .stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.rg-tool .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 12px;text-align:right}.rg-tool .stack td::before{content:attr(data-l);font-weight:700;color:var(--muted);font-size:12.5px;text-align:left}.rg-tool .stack td.rg-page,.rg-tool .stack td.rg-why{display:block;text-align:left}.rg-tool .stack td.rg-page::before,.rg-tool .stack td.rg-why::before{display:none}}
 </style>
 
@@ -127,7 +132,12 @@ html,body{margin:0;background:#fff}
       <p class="rg-hint">Pages that are rarely visited and older than twice the review age are recommended for retirement. Nothing you paste leaves your browser.</p>
     </aside>
   </div>
-  <p class="rg-foot">Example data is a fictional university IT help site. Built by Rebecca Runkle.</p>
+  <section class="rg-cta">
+    <div><h2>Need this done on a real knowledge base?</h2>
+      <p>This is the first pass of how I run a content audit. On a real project I take inventories of thousands of pages, check each recommendation with the page owners, then merge, rewrite and retire. Then I set up the ownership and review cycle that stops the site drifting out of date again.</p></div>
+    <div class="rg-btns"><a class="rg-btn" href="mailto:rebecca.m.runkle@gmail.com?subject=Content%20audit">Start a conversation</a><a class="rg-btn rg-ghost" href="https://rebeccarunkle.com/case-studies/">See case studies</a></div>
+  </section>
+  <p class="rg-foot">Example data is a fictional university IT help site. Built by <a href="https://rebeccarunkle.com/resume/">Rebecca Runkle</a>.</p>
 </div>
 </div>
 
@@ -198,9 +208,17 @@ function parseDate(s){
 const num = (s) => { const n = parseFloat(String(s || "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
 const STOP = new Set("a an the and or for to of in on your you how with from by at is are using use guide instructions faq overview page".split(" "));
 const toks = (s) => new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).map(w => w.length > 5 ? w.replace(/(ions?|ing|s)$/, "") : w.replace(/s$/, "")).filter(w => w.length > 1 && !STOP.has(w)));
+// Same idea, different words: map common help-desk synonyms to one term so "Duo enrollment guide" matches "Set up multi-factor authentication"
+const CANON = [[/\b(multi[- ]?factor( authentication)?|two[- ]?factor( authentication)?|2fa|mfa|duo)\b/g, " mfa "], [/\b(wi[- ]?fi|wireless)\b/g, " wifi "], [/\b(set ?up|enroll(ment|ing)?|getting started|get started)\b/g, " setup "], [/\b(log ?in|sign ?in|sign ?on)\b/g, " signin "], [/\b(virtual private network)\b/g, " vpn "], [/\b(e-?mail)\b/g, " email "]];
+const ctoks = (s) => toks(CANON.reduce((t, [re, to]) => t.replace(re, to), String(s).toLowerCase()));
 function sim(a, b){ if (!a.size || !b.size) return 0; let n = 0; a.forEach(x => b.has(x) && n++); return n / (a.size + b.size - n); }
+// "/help/network/wifi-mac" is a narrower version of "/help/network/wifi"
+const parts = (u) => { const p = String(u || "").toLowerCase().split(/[?#]/)[0].replace(/\/+$/, "").split("/"); return {dir:p.slice(0, -1).join("/"), slug:p[p.length - 1] || ""}; };
+function nested(a, b){ if (!a.url || !b.url) return false; const x = parts(a.url), y = parts(b.url); return x.dir === y.dir && y.slug.length > 1 && x.slug.startsWith(y.slug + "-"); }
 const fmtDate = (d) => d ? d.toLocaleDateString(undefined, {year:"numeric", month:"short"}) : "Unknown";
 const monthsAgo = (d, now) => d ? (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth() : null;
+const ago = (m) => m <= 0 ? "this month" : m === 1 ? "last month" : `${m} months ago`;
+const span = (m) => m >= 24 ? `over ${Math.floor(m / 12)} years` : `${m} months`;
 
 function detect(headers){
   const h = headers.map(x => x.trim().toLowerCase()); const map = {};
@@ -227,23 +245,32 @@ function renderMaps(){
 }
 
 function triage(){
-  const now = new Date(); const rows = state.rows.map(r => ({...r, t:toks(r.title), action:"keep", why:"", note:""}));
+  const now = new Date(); const rows = state.rows.map(r => ({...r, t:toks(r.title), c:ctoks(r.title), action:"keep", why:"", notes:[]}));
   const vs = rows.map(r => r.views).filter(v => v != null).sort((a,b) => a-b);
   const cut = vs.length ? vs[Math.max(0, Math.ceil(vs.length * state.low / 100) - 1)] : null;
   const low = (r) => r.views != null && cut != null && r.views <= cut;
   const th = state.sim / 100;
   // merge: point each page at its most similar higher-traffic page
-  rows.forEach(r => { let best = null, bs = 0; rows.forEach(o => { if (o === r) return; const s = sim(r.t, o.t); if (s >= th && (o.views ?? -1) > (r.views ?? -1) && s > bs) { best = o; bs = s; } }); r.into = best; });
+  rows.forEach(r => { let best = null, bs = 0, how = "";
+    rows.forEach(o => { if (o === r || !((o.views ?? -1) > (r.views ?? -1))) return;
+      const s = Math.max(sim(r.t, o.t), sim(r.c, o.c));
+      if (s >= th && s > bs) { best = o; bs = s; how = "title"; }
+      else if (!best && nested(r, o)) { best = o; how = "url"; } });
+    r.into = best; r.how = how; });
   rows.forEach(r => {
-    const age = monthsAgo(r.updated, now); const v = r.views == null ? "unknown visits" : `${r.views.toLocaleString()} visits`;
-    if (r.into) { r.action = "merge"; r.why = `Overlaps with "${r.into.title}", which gets more visits. Fold anything unique into that page and redirect.`; }
-    else if (low(r) && age != null && age >= state.stale * 2) { r.action = "retire"; r.why = `Few visits (${v}) and not updated in ${Math.floor(age/12) >= 1 ? Math.floor(age/12) + "+ years" : age + " months"}. Confirm with the owner, then remove and redirect.`; }
-    else if (age != null && age >= state.stale && !low(r)) { r.action = "update"; r.why = `People still use it (${v}), but it hasn't been updated in ${age} months. Check it for accuracy first.`; }
-    else if (low(r)) { r.action = "review"; r.why = `Rarely visited (${v}). Check whether people can find it, or whether it's needed.`; }
+    const age = monthsAgo(r.updated, now); const v = r.views == null ? "visits unknown" : `${r.views.toLocaleString()} visits`;
+    if (r.into) { r.action = "merge"; r.why = r.how === "url" ? `A narrower version of "${r.into.title}" (same URL path), which gets more visits. Fold anything unique into that page and redirect.` : `Overlaps with "${r.into.title}", which gets more visits. Fold anything unique into that page and redirect.`; }
+    else if (low(r) && age != null && age >= state.stale * 2) { r.action = "retire"; r.why = `Low traffic (${v}) and not updated in ${span(age)}. Confirm with the owner, then remove and redirect.`; }
+    else if (age != null && age >= state.stale && !low(r)) { r.action = "update"; r.risk = (r.views || 0) * age; r.why = `People still use it (${v}), but it hasn't been updated in ${span(age)}. Check it for accuracy first.`; }
+    else if (low(r) && age != null) { r.action = "review"; r.why = `Low traffic (${v}), but updated ${ago(age)}, so too recent to retire. Check whether people can find it, or whether it's still needed.`; }
+    else if (low(r)) { r.action = "review"; r.why = `Low traffic (${v}) and no last-updated date. Check whether it's still needed.`; }
     else if (age == null) { r.action = "review"; r.why = "No last-updated date, so there's no way to tell if it's current. Add a review date."; }
-    else { r.action = "keep"; r.why = `Visited and current (${v}, updated ${age} months ago).`; }
-    if (r.owner === "") r.note = "No owner listed";
+    else { r.action = "keep"; r.why = `Visited and current (${v}, updated ${ago(age)}).`; }
+    r.noOwner = r.owner === "";
   });
+  // the most-used, longest-neglected pages carry the most risk of wrong answers: flag the top three
+  rows.filter(r => r.action === "update").sort((a, b) => b.risk - a.risk).slice(0, 3).forEach(r => { r.top = true; r.notes.push("Top priority: heavily used and long out of date"); });
+  rows.forEach(r => { if (r.noOwner) r.notes.push("No owner listed"); r.note = r.notes.join(" · "); });
   return rows;
 }
 
@@ -251,18 +278,19 @@ function render(){
   const rows = triage(); state.out = rows;
   const c = Object.fromEntries(ACTIONS.map(a => [a[0], rows.filter(r => r.action === a[0]).length]));
   const total = rows.length, after = total - c.merge - c.retire, pct = total ? Math.round((1 - after / total) * 100) : 0;
-  $("rga-count").innerHTML = total ? `<div class="rg-big">${after.toLocaleString()} pages</div><div class="rg-from">down from ${total.toLocaleString()}, a ${pct}% cut</div><div class="rg-sub">${c.update} to update first. ${rows.filter(r => r.note).length} have no owner.</div>` : `<div class="rg-big">0 pages</div><div class="rg-from">Paste an inventory to begin</div>`;
+  $("rga-count").innerHTML = total ? `<div class="rg-big">${after.toLocaleString()} pages</div><div class="rg-from">down from ${total.toLocaleString()}, a ${pct}% cut</div><div class="rg-sub">${c.update} to update first. ${rows.filter(r => r.noOwner).length} ${rows.filter(r => r.noOwner).length === 1 ? "has" : "have"} no owner.</div>` : `<div class="rg-big">0 pages</div><div class="rg-from">Paste an inventory to begin</div>`;
   const order = ACTIONS.map(a => a[0]);
   const tiles = [...rows].sort((a,b) => order.indexOf(a.action) - order.indexOf(b.action)).slice(0, 3000);
   $("rga-tiles").style.setProperty("--t", total <= 60 ? "26px" : total <= 200 ? "18px" : total <= 800 ? "12px" : "8px");
   $("rga-tiles").innerHTML = tiles.map(r => `<span class="rg-tile" style="--c:var(${AL[r.action][2]})" title="${esc(r.title)}: ${AL[r.action][1]}"></span>`).join("");
   $("rga-tiles").setAttribute("aria-label", ACTIONS.map(a => `${c[a[0]]} ${a[1].toLowerCase()}`).join(", "));
   $("rga-legend").innerHTML = `<button type="button" data-a="" aria-pressed="${!state.filter}">All <b>${total}</b></button>` + ACTIONS.map(([k,l,v]) => `<button type="button" data-a="${k}" aria-pressed="${state.filter === k}"><i style="--c:var(${v})"></i>${l} <b>${c[k]}</b></button>`).join("");
-  const list = rows.filter(r => !state.filter || r.action === state.filter).sort((a,b) => order.indexOf(a.action) - order.indexOf(b.action) || (b.views ?? 0) - (a.views ?? 0));
+  const list = rows.filter(r => !state.filter || r.action === state.filter).sort((a,b) => order.indexOf(a.action) - order.indexOf(b.action) || (a.action === "update" ? b.risk - a.risk : 0) || (b.views ?? 0) - (a.views ?? 0));
   $("rga-th").textContent = state.filter ? `${AL[state.filter][1]}: ${list.length} pages` : `All ${list.length} pages`;
   $("rga-rows").innerHTML = list.slice(0, state.shown).map(r => `<tr><td data-l="Action"><span class="rg-pill" style="--c:var(${AL[r.action][2]})">${AL[r.action][1]}</span></td><td class="rg-page"><b>${esc(r.title)}</b>${r.url ? `<span>${esc(r.url)}</span>` : ""}</td><td class="rg-num" data-l="Visits">${r.views == null ? "—" : r.views.toLocaleString()}</td><td data-l="Updated" style="white-space:nowrap">${fmtDate(r.updated)}</td><td class="rg-why">${esc(r.why)}${r.note ? `<small>${esc(r.note)}</small>` : ""}</td></tr>`).join("") || `<tr><td colspan="5">No pages in this group.</td></tr>`;
-  $("rga-more").hidden = list.length <= state.shown;
-  $("rga-more").textContent = `Show ${Math.min(60, list.length - state.shown)} more`;
+  const left = list.length - state.shown;
+  $("rga-more").hidden = left <= 0;
+  $("rga-more").textContent = left > 0 ? `Show ${Math.min(60, left)} more` : "Show more";
 }
 
 function csvOut(){
